@@ -113,7 +113,7 @@
   /* ── 牌 ── */
   .tile{
     position:absolute;
-    width:56px;height:74px;
+    width:72px;height:76px;
     border-radius:8px;
     background:linear-gradient(150deg,#fffdf7 0%, var(--ivory) 55%, #e8dfcb 100%);
     border:1px solid #cbbfa4;
@@ -128,28 +128,29 @@
   .tile .face{display:flex;flex-direction:column;align-items:center;line-height:1;}
   .tile .main{
     font-family:"Yu Mincho","Hiragino Mincho ProN","MS Mincho",serif;
-    font-size:34px;font-weight:700;
+    font-size:46px;font-weight:700;
   }
   .tile .sub{font-size:13px;margin-top:4px;letter-spacing:.05em;}
-  .tile .art{width:42px;height:42px;display:block;}
+  .tile .art{width:47px;height:47px;display:block;}
   .tile .nm{
-    font-size:12px;line-height:1.1;margin-top:2px;color:#6b6357;
+    font-size:16px;font-weight:600;line-height:1.05;margin-top:1px;color:#4a443a;
     letter-spacing:.02em;white-space:nowrap;
   }
   .tile .nm:empty{display:none;}
   body.no-names .tile .nm{display:none;}
-  .tile.locked{filter:brightness(.82) saturate(.75);cursor:default;}
-  .tile.free:hover{transform:translate(-2px,-3px);box-shadow:4px 6px 9px rgba(0,0,0,.4);}
+  .tile.locked{filter:brightness(.9);cursor:default;}
+  .tile.free{box-shadow:0 0 0 3px #e9b93c, 2px 4px 6px rgba(0,0,0,.4);}
+  .tile.free:hover{transform:translate(-2px,-3px);box-shadow:0 0 0 3px #e9b93c, 4px 7px 10px rgba(0,0,0,.45);}
   .tile.picked{
     background:linear-gradient(150deg,#fff8e0,#f6e6b8);
-    border:3px solid var(--kin);
-    box-shadow:0 0 0 3px rgba(200,162,74,.45), 4px 6px 10px rgba(0,0,0,.4);
+    background:#ffe9a3;
+    box-shadow:0 0 0 5px #d2452b, 4px 7px 10px rgba(0,0,0,.45);
     transform:translate(-2px,-4px);
   }
-  .tile.hinted{animation:blink 1s ease-in-out 3;}
+  .tile.hinted{box-shadow:0 0 0 6px #d2452b;animation:blink 1s ease-in-out 3;}
   @keyframes blink{
-    0%,100%{box-shadow:2px 3px 5px rgba(0,0,0,.35);}
-    50%{box-shadow:0 0 0 5px rgba(180,85,58,.75), 2px 3px 5px rgba(0,0,0,.35);}
+    0%,100%{box-shadow:0 0 0 2px #d2452b;}
+    50%{box-shadow:0 0 0 8px #d2452b;}
   }
   .tile.gone{opacity:0;transform:scale(.7);pointer-events:none;}
   .tile.hidden .face{visibility:hidden;}
@@ -167,7 +168,35 @@
   .screen{display:none;}
   .screen.on{display:block;}
 
+  /* ── ゲーム中：左に操作、右に盤（画面の高さに収める） ── */
+  body.in-game header{display:none;}
+  body.in-game .wrap{max-width:none;padding:10px;}
+  #screen-game.on{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;height:calc(100vh - 20px);min-height:560px;}
+  .side{margin:0;padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+  .side .status{flex-direction:column;gap:0;align-items:center;line-height:1.5;}
+  .side .btn{width:100%;padding:6px 8px;min-height:50px;}
+  .side .opts{margin-top:auto;display:flex;flex-direction:column;gap:6px;}
+  .side select{width:100%;min-height:44px;}
+  .main-col{display:flex;flex-direction:column;min-width:0;min-height:0;}
+  .main-col .notice{margin:0;max-width:none;font-size:20px;line-height:36px;min-height:36px;}
+  .main-col .board-outer{flex:1;min-height:0;padding:8px;border-width:7px;display:flex;}
+  .main-col #boardWrap{margin:auto;flex:none;}
+  body.no-time .time{display:none;}
+  @media (max-height:720px){
+    .side{gap:5px;padding:7px;}
+    .side .btn{min-height:44px;padding:3px 8px;}
+    .side .status{font-size:17px;line-height:1.35;}
+    .side .opts{gap:3px;}
+  }
+  @media (max-width:860px){
+    #screen-game.on{display:block;height:auto;}
+    .side{margin-bottom:10px;}
+    .main-col .board-outer{min-height:60vh;}
+  }
+
   /* ── スタート画面 ── */
+  .resume{max-width:760px;margin:0 auto 14px;text-align:center;border-color:var(--kaki);}
+  .resume[hidden]{display:none;}
   .lead{max-width:760px;margin:0 auto;text-align:center;}
   .levels{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:20px;}
   .level-card{
@@ -224,9 +253,24 @@
 
 <!-- ══════ スタート画面 ══════ -->
 <section id="screen-start" class="screen on">
+  <div class="panel resume" id="resumeBox" hidden>
+    <p style="margin:0 0 8px;font-size:20px;font-weight:700;" id="resumeText"></p>
+    <button class="btn primary" id="btnResume">前のつづきから</button>
+  </div>
   <div class="panel lead">
     <p class="mincho" style="font-size:21px;margin:0;">好きな大きさをえらんで、はじめてください。</p>
-    <p style="margin:6px 0 0;font-size:17px;color:#6b6357;">牌はかならず全部そろう並びになっています。あわてず、ゆっくりどうぞ。</p>
+    <p style="margin:6px 0 0;font-size:17px;color:#6b6357;">はじめの並びは、かならず最後まで取りきれる形です。取る順番によっては途中で止まりますが、「まぜなおす」でつづけられます。</p>
+  </div>
+
+  <div class="row" style="margin-top:16px;">
+    <label for="shape" style="font-weight:700;">盤の形</label>
+    <select id="shape">
+      <option value="basic" selected>きほん</option>
+      <option value="fuji">富士山</option>
+      <option value="ougi">扇</option>
+      <option value="torii">鳥居</option>
+      <option value="any">おまかせ（毎回かわる）</option>
+    </select>
   </div>
 
   <div class="levels">
@@ -238,7 +282,7 @@
     </div>
     <div class="level-card">
       <h3>ふつう</h3>
-      <p>72枚・絵は18種類<br>松竹梅や生きものが加わります</p>
+      <p>72枚・絵は18種類<br>松・竹・紅葉や鯉などが加わります</p>
       <div class="best" id="best-normal"></div>
       <button class="btn primary" data-level="normal" style="width:100%;margin-top:10px;">はじめる</button>
     </div>
@@ -255,9 +299,10 @@
     <ol>
       <li>同じ絵の牌を二枚、順にクリックすると取りのぞけます。絵の下の名前が同じなら、同じ牌です。</li>
       <li>取れるのは<b>「左どなり、または右どなりが空いている」</b>牌だけです。</li>
-      <li><b>上に牌がのっている</b>牌は取れません。少し暗く表示されます。</li>
+      <li><b>上に牌がのっている</b>牌は取れません。<b>取れる牌には金色のふち</b>がつきます。</li>
       <li>まちがえたら「一手もどす」、迷ったら「ヒント」を押してください。何回でも使えます。</li>
       <li>取れる組み合わせがなくなったら「まぜなおす」で並べ直せます。</li>
+      <li>途中でやめても、つぎに開いたとき「前のつづきから」遊べます。</li>
     </ol>
   </div>
 
@@ -268,38 +313,41 @@
 
 <!-- ══════ ゲーム画面 ══════ -->
 <section id="screen-game" class="screen">
-  <div class="panel">
+  <div class="panel side">
     <div class="status">
       <span>のこり <b id="stLeft">0</b> 枚</span>
       <span>てすう <b id="stMoves">0</b> 手</span>
-      <span>じかん <b id="stTime">0分00秒</b></span>
+      <span class="time"><b id="stTime">0分00秒</b></span>
     </div>
-    <div class="row" style="margin-top:12px;">
-      <button class="btn" id="btnUndo">一手もどす</button>
-      <button class="btn" id="btnHint">ヒント</button>
-      <button class="btn" id="btnShuffle">まぜなおす</button>
-      <button class="btn" id="btnPause">休けい</button>
-      <button class="btn" id="btnRestart">はじめから</button>
-      <button class="btn" id="btnQuit">やめる</button>
-    </div>
-    <div class="row" style="margin-top:12px;">
-      <label for="zoom">牌の大きさ</label>
+    <button class="btn" id="btnHint">ヒント</button>
+    <button class="btn" id="btnUndo">一手もどす</button>
+    <button class="btn" id="btnShuffle">まぜなおす</button>
+    <button class="btn" id="btnPause">休けい</button>
+    <button class="btn" id="btnRestart">はじめから</button>
+    <button class="btn" id="btnQuit">やめる</button>
+    <div class="opts">
+      <label for="zoom" style="font-size:16px;line-height:1.2;">牌の大きさ</label>
       <select id="zoom">
-        <option value="0.85">小さめ</option>
-        <option value="1" selected>ふつう</option>
-        <option value="1.15">大きめ</option>
-        <option value="1.35">とても大きい</option>
+        <option value="1" selected>画面に合わせる</option>
+        <option value="1.25">大きめ</option>
+        <option value="1.5">とても大きい</option>
       </select>
-      <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px;">
         <input type="checkbox" id="showNames" checked style="width:24px;height:24px;">
         絵の名前を出す
       </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px;">
+        <input type="checkbox" id="showTime" checked style="width:24px;height:24px;">
+        時間を出す
+      </label>
     </div>
-    <div class="notice" id="notice"></div>
   </div>
 
-  <div class="board-outer">
-    <div id="boardWrap"><div id="board"></div></div>
+  <div class="main-col">
+    <div class="notice" id="notice" role="status"></div>
+    <div class="board-outer" id="boardOuter">
+      <div id="boardWrap"><div id="board"></div></div>
+    </div>
   </div>
 </section>
 
@@ -349,14 +397,16 @@ const KINDS = [
     '<g fill="#e2ba36"><circle cx="24" cy="26" r="2.6"/><circle cx="21" cy="36" r="2"/><circle cx="26" cy="44" r="1.8"/></g>'},
 
   {id:'tsuru', name:'鶴', art:
-    '<path d="M10 36 L1 29 L4 44 Z" fill="#4a4a46"/>'+
-    '<path d="M24 50 V59 M31 50 V59" stroke="#7a7a72" stroke-width="2.5" stroke-linecap="round"/>'+
-    '<ellipse cx="26" cy="40" rx="18" ry="10" fill="#fdfdfb" stroke="#7a7a72" stroke-width="2"/>'+
-    '<path d="M37 34 Q47 25 48 15" fill="none" stroke="#fdfdfb" stroke-width="8" stroke-linecap="round"/>'+
-    '<path d="M37 34 Q47 25 48 15" fill="none" stroke="#7a7a72" stroke-width="1.4"/>'+
-    '<path d="M52 13 L62 16" stroke="#d8a83a" stroke-width="3.5" stroke-linecap="round"/>'+
-    '<circle cx="47" cy="13" r="5.5" fill="#fdfdfb" stroke="#7a7a72" stroke-width="2"/>'+
-    '<path d="M43 10 A5.5 5.5 0 0 1 52 10 Z" fill="#c8382c"/>'},
+    '<circle cx="32" cy="32" r="31" fill="#8fbcd6"/>'+
+    '<path d="M25 46 V60 M32 46 V60" stroke="#33332f" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M36 36 Q47 28 45 15" fill="none" stroke="#33332f" stroke-width="10" stroke-linecap="round"/>'+
+    '<path d="M42 36 C40 48 26 52 16 45 L3 47 L10 38 C16 27 32 25 42 36 Z" fill="#fff" stroke="#33332f" stroke-width="2.4" stroke-linejoin="round"/>'+
+    '<path d="M16 45 L3 47 L10 38 L20 37 Z" fill="#33332f"/>'+
+    '<path d="M36 36 Q47 28 45 15" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round"/>'+
+    '<path d="M50 13 L62 17 L50 18 Z" fill="#e0a21c" stroke="#33332f" stroke-width="1.4" stroke-linejoin="round"/>'+
+    '<circle cx="45" cy="14" r="6.5" fill="#fff" stroke="#33332f" stroke-width="2.2"/>'+
+    '<path d="M38.6 12.5 A6.5 6.5 0 0 1 51.4 12.5 Z" fill="#d42a1e"/>'+
+    '<circle cx="47" cy="15.6" r="1.3" fill="#33332f"/>'},
 
   {id:'kame', name:'亀', art:
     '<g fill="#6f9f6a" stroke="#3c6438" stroke-width="2">'+
@@ -507,14 +557,14 @@ function block(l,y1,y2,x1,x2){let a=[];for(let y=y1;y<=y2;y++)a=a.concat(span(l,
 const LAYOUTS = {
   easy: {
     name:'やさしい', count:36,
-    cells:[].concat(
+    basic:[].concat(
       span(0,0,2,7), span(0,1,1,8), span(0,2,0,9), span(0,3,1,8),
       block(1,1,2,4,5)
     )
   },
   normal: {
     name:'ふつう', count:72,
-    cells:[].concat(
+    basic:[].concat(
       span(0,0,2,9), span(0,1,1,10), span(0,2,0,11),
       span(0,3,0,11), span(0,4,1,10), span(0,5,2,9),
       block(1,1,3,4,7)
@@ -522,7 +572,7 @@ const LAYOUTS = {
   },
   hard: {
     name:'本格', count:132,
-    cells:[].concat(
+    basic:[].concat(
       span(0,0,1,12), span(0,1,1,12),
       block(0,2,5,0,13),
       span(0,6,1,12), span(0,7,1,12),
@@ -532,13 +582,35 @@ const LAYOUTS = {
   }
 };
 
-const CELL_W = 56, CELL_H = 74, OFF_X = 8, OFF_Y = 9;
+/* 形ちがいの盤。枚数は難易度ごとに同じです。
+   rows(層, 中心, [幅…], 始まりの段) は、中心をそろえて各段の幅で並べます */
+const rows = (l,c,ws,y0) => ws.flatMap((w,i)=> w ? span(l, y0+i, c-w/2, c+w/2-1) : []);
+const SHAPES = {basic:'きほん', fuji:'富士山', ougi:'扇', torii:'鳥居'};
+Object.assign(LAYOUTS.easy, {
+  fuji: [].concat(rows(0,5,[2,4,6,8,10],0), rows(1,5,[2,4],3)),
+  ougi: [].concat(rows(0,5,[6,10,8,4,2],0), rows(1,5,[4,2],1)),
+  torii:[].concat(rows(0,5,[10,6,8],0), block(0,3,5,2,2), block(0,3,5,7,7), rows(1,5,[6],0))
+});
+Object.assign(LAYOUTS.normal, {
+  fuji: [].concat(rows(0,7,[2,4,6,8,10,12,14],0), rows(1,7,[2,6,8],4)),
+  ougi: [].concat(rows(0,6,[6,10,12,10,6,4,2],0), rows(1,6,[6,8,6,2],1)),
+  torii:[].concat(rows(0,6,[12,10,2,10],0), span(0,2,2,3), span(0,2,8,9),
+                  block(0,4,6,2,3), block(0,4,6,8,9), rows(1,6,[10,8,0,4],0))
+});
+Object.assign(LAYOUTS.hard, {
+  fuji: [].concat(rows(0,7,[2,4,6,8,10,12,14,14],0), rows(1,7,[2,4,6,8,10,12,12],1), rows(2,7,[4,4],6)),
+  ougi: [].concat(rows(0,7,[8,12,14,14,10,8,4,2],0), rows(1,7,[8,12,10,8,4,2],1), rows(2,7,[8,6,2],2)),
+  torii:[].concat(rows(0,7,[14,12,2,12],0), span(0,2,2,4), span(0,2,9,11),
+                  block(0,4,7,2,4), block(0,4,7,9,11),
+                  rows(1,7,[12,10,0,10],0), block(1,4,7,2,4), block(1,4,7,9,11), rows(2,7,[6],0))
+});
+
+const CELL_W = 74, CELL_H = 78, OFF_X = 9, OFF_Y = 4;
 
 /* ══════════════════════════════════════
    保存（window.storage → localStorage の順に試します）
    ══════════════════════════════════════ */
-const KEY = 'wafu-shanghai-records';
-const Store = {
+const makeStore = (KEY, empty) => ({
   async load(){
     try{
       if(window.storage && window.storage.get){
@@ -550,7 +622,7 @@ const Store = {
       const v = window.localStorage.getItem(KEY);
       if(v) return JSON.parse(v);
     }catch(e){/* 使えない環境 */}
-    return [];
+    return empty;
   },
   async save(list){
     const s = JSON.stringify(list);
@@ -566,8 +638,48 @@ const Store = {
     }
     return ok;
   }
-};
+});
+const Store = makeStore('wafu-shanghai-records', []);
+const GameStore = makeStore('wafu-shanghai-current', null);
+const SetStore = makeStore('wafu-shanghai-settings', null);
 let records = [];
+let saved = null;   // 途中の局（つづきから用）
+
+/* 途中の局を保存。まだ一手も取っていなければ残しません */
+function saveGame(){
+  if(!G) return;
+  saved = G.history.length ? {
+    level:G.level, shape:G.shape, hints:G.hints, shuffles:G.shuffles, kind:G.kind.map(k=>k.id), alive:G.alive.slice(),
+    history:G.history.map(p=>p.slice()), moves:G.moves, elapsed:G.elapsed
+  } : null;
+  GameStore.save(saved);
+  updateResume();
+}
+function clearSaved(){ saved = null; GameStore.save(null); updateResume(); }
+function validSave(d){
+  if(!d || !LAYOUTS[d.level]) return false;
+  if(!SHAPES[d.shape]) d.shape = 'basic';   // 前の版で保存した局
+  const n = LAYOUTS[d.level].count;
+  return Array.isArray(d.kind) && d.kind.length===n && d.kind.every(id=>KINDS.some(k=>k.id===id)) &&
+    Array.isArray(d.alive) && d.alive.length===n && d.alive.some(v=>v) && Array.isArray(d.history);
+}
+function updateResume(){
+  $('resumeBox').hidden = !saved;
+  if(saved) $('resumeText').textContent = '途中の局があります（'+LAYOUTS[saved.level].name+'・'+SHAPES[saved.shape]+'・のこり'+saved.alive.filter(v=>v).length+'枚）';
+}
+function resumeGame(){
+  const d = saved, cells = LAYOUTS[d.level][d.shape];
+  stopTimer();
+  G = {
+    level:d.level, shape:d.shape, hints:d.hints||0, shuffles:d.shuffles||0, hintKey:'', cells, index:buildIndex(cells), alive:d.alive.slice(),
+    kind:d.kind.map(id=>KINDS.find(k=>k.id===id)),
+    history:d.history.map(p=>p.slice()), picked:-1, moves:d.moves||0,
+    elapsed:d.elapsed||0, running:true, timer:null, els:[]
+  };
+  show('game'); drawBoard(); updateStatus(); startTimer();
+  say('つづきをどうぞ。');
+  checkStuck();
+}
 
 /* ══════════════════════════════════════
    盤の状態
@@ -620,8 +732,11 @@ function makeSolvablePairs(cells, index, aliveInit){
 }
 
 function newGame(level){
-  const layout = LAYOUTS[level];
-  const cells = layout.cells;
+  stopTimer();
+  clearSaved();
+  let shape = $('shape').value;
+  if(!SHAPES[shape]){ const all = Object.keys(SHAPES); shape = all[Math.floor(Math.random()*all.length)]; }
+  const cells = LAYOUTS[level][shape];
   const index = buildIndex(cells);
   const alive = cells.map(()=>true);
 
@@ -636,7 +751,7 @@ function newGame(level){
   pairs.forEach((p,i)=>{ kind[p[0]] = seq[i]; kind[p[1]] = seq[i]; });
 
   G = {
-    level, cells, index, alive, kind,
+    level, shape, hints:0, shuffles:0, hintKey:'', cells, index, alive, kind,
     history: [], picked: -1, moves: 0,
     elapsed: 0, running: true, timer: null, els: []
   };
@@ -683,14 +798,20 @@ function drawBoard(){
   refreshTiles();
 }
 
+/* 盤を枠にぴったり収める倍率を求め、選んだ大きさを掛けます */
 function applyZoom(){
   if(!G) return;
-  const z = parseFloat($('zoom').value);
+  const o = $('boardOuter');
+  const availW = o.clientWidth - 16, availH = o.clientHeight - 16;
+  if(availW <= 0) return;
+  const fit = Math.max(.5, Math.min(1.8, availW/G.boardW, availH/G.boardH));
+  const z = fit * parseFloat($('zoom').value);
   $('board').style.transform = 'scale('+z+')';
   const wrap = $('boardWrap');
-  wrap.style.width = (G.boardW*z)+'px';
-  wrap.style.height = (G.boardH*z)+'px';
+  wrap.style.width = Math.floor(G.boardW*z)+'px';
+  wrap.style.height = Math.floor(G.boardH*z)+'px';
 }
+window.addEventListener('resize', applyZoom);
 
 function refreshTiles(){
   G.cells.forEach((c,i)=>{
@@ -725,11 +846,11 @@ function onTileClick(i){
     G.moves++;
     refreshTiles();
     updateStatus();
+    saveGame();
     if(G.alive.every(v=>!v)){ finish(); return; }
     say('そろいました。');
     checkStuck();
   }else{
-    const prev = G.picked;
     G.picked = -1;
     refreshTiles();
     say('絵がちがいます。もう一度えらんでください。', true);
@@ -759,9 +880,57 @@ function findPair(){
 }
 
 function checkStuck(){
-  if(!findPair()){
-    say('取れる組み合わせがありません。「まぜなおす」を押してください。', true);
+  if(findPair()) return;
+  G.running = false;
+  say('取れる組み合わせがなくなりました。', true);
+  showVeil(
+    '<h2>手づまりです</h2>'+
+    '<p>いま取れる組み合わせがありません。<br>どちらかをえらぶと、つづけられます。</p>'+
+    '<div class="row" style="margin-top:18px;">'+
+      '<button class="btn primary" id="vShuffle">まぜなおす</button>'+
+      (G.history.length ? '<button class="btn" id="vUndo">一手もどす</button>' : '')+
+    '</div>'
+  );
+  $('vShuffle').onclick = ()=>{ hideVeil(); G.running = true; reshuffle(); };
+  if($('vUndo')) $('vUndo').onclick = ()=>{ hideVeil(); G.running = true; undo(); };
+}
+
+function undoOnce(){
+  const [a,b] = G.history.pop();
+  G.alive[a] = true; G.alive[b] = true;
+  G.moves = Math.max(0, G.moves-1);
+}
+function undo(){
+  if(!G || !G.running || !G.history.length) return;
+  undoOnce();
+  G.picked = -1;
+  clearHint(); refreshTiles(); updateStatus(); saveGame();
+  say('一手もどしました。');
+}
+
+/* 残りの牌を、かならず取りきれる並びに置き直す。
+   牌が縦に重なって残るなど、どう並べても取りきれない形のときは、
+   取りきれる形になるまで手をもどしてから並べ直します */
+function reshuffle(){
+  if(!G || !G.running) return;
+  clearHint();
+  let back = 0;
+  let pairs = makeSolvablePairs(G.cells, G.index, G.alive);
+  while(!pairs && G.history.length){
+    undoOnce(); back++;
+    pairs = makeSolvablePairs(G.cells, G.index, G.alive);
   }
+  if(!pairs) return;
+  G.shuffles++;
+  const cnt = new Map();
+  G.kind.forEach((k,i)=>{ if(G.alive[i]) cnt.set(k, (cnt.get(k)||0)+1); });
+  const seq = [];
+  cnt.forEach((n,k)=>{ for(let i=0;i<n/2;i++) seq.push(k); });
+  shuffleArr(seq);
+  pairs.forEach((p,i)=>{ G.kind[p[0]] = seq[i]; G.kind[p[1]] = seq[i]; });
+  G.picked = -1;
+  drawBoard(); updateStatus(); saveGame();
+  say(back ? back+'手もどして、牌を並べ直しました。' : '牌を並べ直しました。');
 }
 
 let hintEls = [];
@@ -777,7 +946,7 @@ function fmt(sec){
 function startTimer(){
   stopTimer();
   G.timer = setInterval(()=>{
-    if(G.running){ G.elapsed++; $('stTime').textContent = fmt(G.elapsed); }
+    if(G.running){ G.elapsed++; if(G.elapsed%10===0) saveGame(); $('stTime').textContent = fmt(G.elapsed); }
   }, 1000);
   $('stTime').textContent = fmt(G.elapsed);
 }
@@ -789,16 +958,20 @@ function stopTimer(){ if(G && G.timer){ clearInterval(G.timer); G.timer = null; 
 async function finish(){
   G.running = false;
   stopTimer();
+  clearSaved();
   const rec = {
     level: G.level,
     levelName: LAYOUTS[G.level].name,
     seconds: G.elapsed,
     moves: G.moves,
+    shape: G.shape,
+    hints: G.hints,
+    shuffles: G.shuffles,
     date: new Date().toISOString()
   };
   records.unshift(rec);
   if(records.length > 100) records.length = 100;
-  const saved = await Store.save(records);
+  const stored = await Store.save(records);
   updateBest();
 
   const best = bestOf(G.level);
@@ -807,9 +980,10 @@ async function finish(){
   showVeil(
     '<h2>おつかれさまでした</h2>'+
     '<p>すべての牌がそろいました。</p>'+
-    '<p class="big">'+LAYOUTS[G.level].name+'　'+fmt(rec.seconds)+'　'+rec.moves+'手</p>'+
-    (isBest ? '<p style="color:var(--kaki);font-weight:700;">これまでで一番はやい記録です</p>' : '')+
-    (saved ? '' : '<p style="font-size:15px;color:#7d7466;">※このブラウザでは記録を保存できませんでした</p>')+
+    '<p class="big">'+LAYOUTS[G.level].name+'（'+SHAPES[rec.shape]+'）'+($('showTime').checked ? '　'+fmt(rec.seconds) : '')+'</p>'+
+    '<p>ヒント '+rec.hints+'回　まぜなおし '+rec.shuffles+'回</p>'+
+    (isBest && $('showTime').checked ? '<p style="color:var(--kaki);font-weight:700;">これまでで一番はやい記録です</p>' : '')+
+    (stored ? '' : '<p style="font-size:15px;color:#7d7466;">※このブラウザでは記録を保存できませんでした</p>')+
     '<div class="row" style="margin-top:18px;">'+
       '<button class="btn primary" id="vAgain">もう一度あそぶ</button>'+
       '<button class="btn" id="vRecords">記録を見る</button>'+
@@ -817,8 +991,8 @@ async function finish(){
     '</div>'
   );
   $('vAgain').onclick = ()=>{ hideVeil(); newGame(G.level); };
-  $('vRecords').onclick = ()=>{ hideVeil(); show('records'); renderRecords(); };
-  $('vHome').onclick = ()=>{ hideVeil(); show('start'); };
+  $('vRecords').onclick = ()=>{ hideVeil(); G = null; show('records'); renderRecords(); };
+  $('vHome').onclick = ()=>{ hideVeil(); G = null; show('start'); };
 }
 
 function showVeil(html){ $('veilCard').innerHTML = html; $('veil').hidden = false; }
@@ -837,21 +1011,22 @@ function updateBest(){
     const el = $('best-'+lv);
     const b = bestOf(lv);
     const n = records.filter(r=>r.level===lv).length;
-    el.textContent = b ? ('最短 '+fmt(b.seconds)+'　クリア '+n+'回') : 'まだ記録はありません';
+    el.textContent = b ? (($('showTime').checked ? '最短 '+fmt(b.seconds)+'　' : '')+'クリア '+n+'回') : 'まだ記録はありません';
   });
 }
+const times = n => Number.isFinite(n) ? n+'回' : '－';
 function renderRecords(){
   const box = $('recordsBody');
   if(!records.length){
     box.innerHTML = '<p class="empty">まだ記録はありません。一局あそぶと、ここに残ります。</p>';
     return;
   }
-  let html = '<table><thead><tr><th>クリアした日時</th><th>大きさ</th><th>かかった時間</th><th>てすう</th></tr></thead><tbody>';
+  let html = '<table><thead><tr><th>クリアした日時</th><th>大きさ</th><th>盤の形</th><th>かかった時間</th><th>ヒント</th><th>まぜなおし</th></tr></thead><tbody>';
   records.slice(0,30).forEach(r=>{
     const d = new Date(r.date);
     const ds = d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+
                String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-    html += '<tr><td>'+ds+'</td><td>'+(r.levelName||'')+'</td><td>'+fmt(r.seconds)+'</td><td>'+r.moves+'手</td></tr>';
+    html += '<tr><td>'+ds+'</td><td>'+(r.levelName||'')+'</td><td>'+(SHAPES[r.shape]||'きほん')+'</td><td>'+fmt(r.seconds)+'</td><td>'+times(r.hints)+'</td><td>'+times(r.shuffles)+'</td></tr>';
   });
   html += '</tbody></table>';
   if(records.length > 30) html += '<p style="text-align:center;font-size:15px;color:#7d7466;">新しい30件を表示しています</p>';
@@ -865,6 +1040,7 @@ function show(name){
   ['start','game','records'].forEach(n=>{
     $('screen-'+n).classList.toggle('on', n===name);
   });
+  document.body.classList.toggle('in-game', name==='game');
   window.scrollTo(0,0);
 }
 
@@ -872,50 +1048,38 @@ function show(name){
    ボタン
    ══════════════════════════════════════ */
 document.querySelectorAll('[data-level]').forEach(b=>{
-  b.addEventListener('click', ()=>{ show('game'); newGame(b.dataset.level); });
+  b.addEventListener('click', ()=>{
+    const go = ()=>{ hideVeil(); show('game'); newGame(b.dataset.level); };
+    if(!saved){ go(); return; }
+    showVeil(
+      '<h2>途中の局があります</h2><p>新しくはじめると、途中の局は消えます。</p>'+
+      '<div class="row" style="margin-top:18px;">'+
+        '<button class="btn primary" id="vCont">前のつづきから</button>'+
+        '<button class="btn" id="vNew">新しくはじめる</button></div>'
+    );
+    $('vCont').onclick = ()=>{ hideVeil(); resumeGame(); };
+    $('vNew').onclick = go;
+  });
 });
 
-$('btnUndo').addEventListener('click', ()=>{
-  if(!G || !G.running || !G.history.length) return;
-  const [a,b] = G.history.pop();
-  G.alive[a] = true; G.alive[b] = true;
-  G.picked = -1; G.moves = Math.max(0, G.moves-1);
-  clearHint(); refreshTiles(); updateStatus();
-  say('一手もどしました。');
-});
+$('btnUndo').addEventListener('click', undo);
+$('btnResume').addEventListener('click', resumeGame);
+window.addEventListener('pagehide', ()=>{ if(G && G.alive.some(v=>v)) saveGame(); });
 
 $('btnHint').addEventListener('click', ()=>{
   if(!G || !G.running) return;
   clearHint();
   const p = findPair();
-  if(!p){ say('取れる組み合わせがありません。「まぜなおす」を押してください。', true); return; }
+  if(!p){ checkStuck(); return; }
+  // 同じ組を続けて見たときは、一回と数えます
+  const hk = p.join('-')+'/'+G.moves+'/'+G.shuffles;
+  if(hk !== G.hintKey){ G.hints++; G.hintKey = hk; }
   hintEls = [G.els[p[0]], G.els[p[1]]];
   hintEls.forEach(e=>e.classList.add('hinted'));
-  say('点めつしている二枚がそろいます。');
+  say('赤いふちの二枚がそろいます。');
 });
 
-$('btnShuffle').addEventListener('click', ()=>{
-  if(!G || !G.running) return;
-  clearHint();
-  const pairs = makeSolvablePairs(G.cells, G.index, G.alive);
-  if(!pairs){ say('並べ直せませんでした。もう一度お試しください。', true); return; }
-  // 残っている牌の種類をそのまま使い、必ず解ける並びに置き直します
-  const pool = [];
-  G.cells.forEach((c,i)=>{ if(G.alive[i]) pool.push(G.kind[i]); });
-  const byId = new Map();
-  pool.forEach(k=>{ byId.set(k.id, (byId.get(k.id)||0)+1); });
-  const seq = [];
-  byId.forEach((cnt,id)=>{
-    const k = KINDS.find(x=>x.id===id);
-    for(let i=0;i<cnt/2;i++) seq.push(k);
-  });
-  shuffleArr(seq);
-  pairs.forEach((p,i)=>{ G.kind[p[0]] = seq[i]; G.kind[p[1]] = seq[i]; });
-  G.picked = -1;
-  drawBoard();
-  updateStatus();
-  say('牌を並べ直しました。');
-});
+$('btnShuffle').addEventListener('click', reshuffle);
 
 $('btnPause').addEventListener('click', ()=>{
   if(!G) return;
@@ -951,21 +1115,28 @@ $('btnQuit').addEventListener('click', ()=>{
   if(!G) return;
   G.running = false;
   showVeil(
-    '<h2>やめますか</h2><p>いまの局は記録に残りません。</p>'+
+    '<h2>やめますか</h2><p>'+(G.history.length ? 'ここまでの続きは残ります。<br>つぎは「前のつづきから」遊べます。' : 'さいしょの画面にもどります。')+'</p>'+
     '<div class="row" style="margin-top:18px;">'+
-      '<button class="btn primary" id="vYes">やめて画面をとじる</button>'+
+      '<button class="btn primary" id="vYes">はい、やめる</button>'+
       '<button class="btn" id="vNo">いいえ、つづける</button></div>'
   );
-  $('vYes').onclick = ()=>{ hideVeil(); stopTimer(); G = null; show('start'); };
+  $('vYes').onclick = ()=>{ hideVeil(); saveGame(); stopTimer(); G = null; show('start'); };
   $('vNo').onclick = ()=>{ hideVeil(); G.running = true; };
 });
 
-$('zoom').addEventListener('change', applyZoom);
-$('showNames').addEventListener('change', e=>{
-  document.body.classList.toggle('no-names', !e.target.checked);
-});
+/* 設定（つぎに開いたときも同じにします） */
+function applySettings(){
+  document.body.classList.toggle('no-names', !$('showNames').checked);
+  document.body.classList.toggle('no-time', !$('showTime').checked);
+  applyZoom();
+  updateBest();
+}
+['zoom','shape','showNames','showTime'].forEach(id=>$(id).addEventListener('change', ()=>{
+  applySettings();
+  SetStore.save({zoom:$('zoom').value, shape:$('shape').value, names:$('showNames').checked, time:$('showTime').checked});
+}));
 $('toRecords').addEventListener('click', ()=>{ show('records'); renderRecords(); });
-$('recBack').addEventListener('click', ()=>{ show(G ? 'game' : 'start'); });
+$('recBack').addEventListener('click', ()=>{ show('start'); });
 $('recClear').addEventListener('click', ()=>{
   showVeil(
     '<h2>記録を消しますか</h2><p>これまでのクリア記録がすべて消えます。もとにはもどせません。</p>'+
@@ -986,7 +1157,17 @@ document.addEventListener('keydown', e=>{
 
 /* 起動 */
 (async function init(){
-  records = await Store.load();
+  records = (await Store.load()) || [];
+  const c = await SetStore.load();
+  if(c){
+    ['zoom','shape'].forEach(id=>{ if([...$(id).options].some(o=>o.value===c[id])) $(id).value = c[id]; });
+    $('showNames').checked = c.names !== false;
+    $('showTime').checked = c.time !== false;
+  }
+  applySettings();
+  const d = await GameStore.load();
+  saved = validSave(d) ? d : null;
+  updateResume();
   updateBest();
 })();
 </script>
